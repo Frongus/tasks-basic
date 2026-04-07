@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2 id="clock"></h2>
+  </div>
+
+  <div id="todayEvents"></div>
+
+  <button onclick="toggleBlack()">Black Screen</button>
+</div>
+
+<div id="black" class="black-screen" onclick="toggleBlack()">
+  <div id="blackClock" class="black-clock"></div>
+</div>
+
+<script>
+function updateClock() {
+  setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toLocaleString();
+  }, 1000);
+}
+
+async function loadToday() {
+  const res = await fetch('/events/today');
+  const data = await res.json();
+
+  const container = document.getElementById('todayEvents');
+  container.innerHTML = '';
+
+  data.forEach(e => {
+    const div = document.createElement('div');
+    div.innerText = `${e.title} (${e.time})`;
+    container.appendChild(div);
+  });
+}
+
+function updateClock() {
+  setInterval(() => {
+    const now = new Date().toLocaleString();
+    document.getElementById('clock').innerText = now;
+    document.getElementById('blackClock').innerText = now;
+  }, 1000);
+}
+
+let isBlack = false;
+
+function toggleBlack() {
+  const black = document.getElementById('black');
+
+  if (!isBlack) {
+    black.style.display = 'flex';
+    isBlack = true;
+  } else {
+    black.style.display = 'none';
+    isBlack = false;
+  }
+}
+
+updateClock();
+loadToday();
+</script>
+
+</body>
+</html>

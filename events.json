@@ -1,0 +1,26 @@
+[
+  {
+    "id": "0e35d0f2-12e8-48b7-bbec-d03edcefd2ec",
+    "title": "wdawd",
+    "startDate": "2026-04-01",
+    "endDate": "2026-04-01",
+    "time": "12:00",
+    "importance": "blue"
+  },
+  {
+    "id": "35fefcb7-0f1d-4152-b2b3-5ac17181ef90",
+    "title": "wdawd",
+    "startDate": "2026-04-07",
+    "endDate": "2026-04-07",
+    "time": "12:00",
+    "importance": "blue"
+  },
+  {
+    "id": "c8d54519-c640-4afd-867f-5dddd7df8104",
+    "title": "awd",
+    "startDate": "2026-04-23",
+    "endDate": "2026-04-23",
+    "time": "12:00",
+    "importance": "red"
+  }
+]

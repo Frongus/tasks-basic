@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h2 id="clock"></h2>
+</div>
+
+<div class="calendar-wrapper">
+  <div class="calendar-header">
+    <button onclick="changeMonth(-1)">◀</button>
+    <h3 id="month"></h3>
+    <button onclick="changeMonth(1)">▶</button>
+  </div>
+
+  <div id="calendar" class="calendar"></div>
+</div>
+
+<button onclick="openModal()">+ Add Event</button>
+<a href="/view"><button>Today View</button></a>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3>Create Event</h3>
+    <input id="title" placeholder="Title">
+    <input type="date" id="startDate">
+    <input type="date" id="endDate">
+    <input type="time" id="time">
+
+    <select id="importance">
+      <option value="red">Extremely Important</option>
+      <option value="blue">Less Important</option>
+      <option value="gray">Standard</option>
+      <option value="green">Optional</option>
+    </select>
+
+    <button onclick="submitEvent()">Save</button>
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+let currentDate = new Date();
+
+function openModal(date=null) {
+  document.getElementById('modal').style.display = 'flex';
+  if (date) {
+    startDate.value = date;
+    endDate.value = date;
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+async function submitEvent() {
+  const event = {
+    title: title.value,
+    startDate: startDate.value,
+    endDate: endDate.value,
+    time: time.value,
+    importance: importance.value
+  };
+
+  if (!event.title || !event.startDate) {
+    alert('Missing fields');
+    return;
+  }
+
+  await fetch('/events', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(event)
+  });
+  closeModal();
+  generateCalendar();
+}
+
+async function generateCalendar() {
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = '';
+
+  const res = await fetch('/events');
+  const events = await res.json();
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  document.getElementById('month').innerText = monthNames[month] + ' ' + year;
+
+  const days = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 1; i <= days; i++) {
+    const d = document.createElement('div');
+    d.className = 'day';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'day-content';
+
+    const number = document.createElement('div');
+    number.innerText = i;
+
+    wrapper.appendChild(number);
+
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+
+    // find events for this day
+    const dayEvents = events.filter(e =>
+      e.startDate <= dateStr && e.endDate >= dateStr
+    );
+
+    dayEvents.forEach(ev => {
+      const dot = document.createElement('div');
+      dot.className = `event-dot ${ev.importance}`;
+      wrapper.appendChild(dot);
+    });
+
+    if (
+      i === today.getDate() &&
+      month === today.getMonth() &&
+      year === today.getFullYear()
+    ) {
+      d.classList.add('today');
+    }
+
+    d.onclick = () => openModal(dateStr);
+    d.appendChild(wrapper);
+    cal.appendChild(d);
+  }
+}
+
+function changeMonth(offset) {
+  currentDate.setMonth(currentDate.getMonth() + offset);
+  generateCalendar();
+}
+
+function updateClock() {
+  setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toLocaleString();
+  }, 1000);
+}
+
+generateCalendar();
+updateClock();
+</script>
+
+</body>
+</html>
